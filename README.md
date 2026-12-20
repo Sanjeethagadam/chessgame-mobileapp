@@ -159,16 +159,3 @@ npx expo export --platform android
 ```
 
 The export command validates/bundles the Android app for Expo; it does not generate an APK.
-
-## Render deployment
-
-The root `render.yaml` defines a Render Blueprint web service for the backend. After the project is in a Git repository connected to Render:
-
-1. Import the repository as a Blueprint in Render.
-2. Set `MONGODB_URI` and a strong `JWT_SECRET` as private Render environment variables.
-3. Keep `JWT_EXPIRES_IN` and `NODE_ENV` as configured by the Blueprint; Render provides the service `PORT`.
-4. Ensure MongoDB Atlas network access allows the Render service to connect.
-5. After deployment, verify `https://<RENDER-SERVICE-URL>/api/health`.
-6. Set the frontend's `EXPO_PUBLIC_API_URL` to `https://<RENDER-SERVICE-URL>/api` before creating a production Expo build.
-
-Never put database credentials, JWT secrets, or real `.env` values in source control or frontend configuration.
