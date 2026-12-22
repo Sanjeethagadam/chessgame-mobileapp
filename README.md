@@ -159,3 +159,14 @@ npx expo export --platform android
 ```
 
 The export command validates/bundles the Android app for Expo; it does not generate an APK.
+
+## Android APK configuration
+
+The Android release identity and artwork are configured in `frontend/app.json`:
+
+- App name/version: `ChessMate` / `1.0.0`
+- Android package: `com.sanjeethagadam.chessmate`
+- Android version code: `1`
+- Icon and splash artwork use the ChessMate king mark.
+
+`frontend/eas.json` defines an internal production APK profile and sets the HTTPS Render API URL used by both REST and Socket.IO. A first EAS build still requires signing in to an Expo account and linking this app to an EAS project.

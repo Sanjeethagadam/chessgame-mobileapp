@@ -1,0 +1,16 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "production": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://chessmate-backend-4una.onrender.com/api"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}

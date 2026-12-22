@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useRootNavigationState } from 'expo-router';
 import { Button, EmptyState, InlineError, PageHeader, Panel, Screen, ToggleRow } from '../components/ui';
 import { colors, spacing } from '../constants/theme';
 import { useAppSettings, useSession } from '../context/AppContext';
 import { getProfile } from '../services/authService';
 import { getGameById, getGameHistory } from '../services/historyService';
+import { showAlert } from '../services/platformFeedback';
 
 export function GameHistoryScreen() {
   const { session } = useSession();
@@ -43,12 +44,12 @@ export function GameHistoryScreen() {
     try {
       const game = await getGameById(gameId, token);
       const moves = Array.isArray(game.moves) ? game.moves.map((move) => move.san).join(' ') : '';
-      Alert.alert(
+      showAlert(
         'Game result',
         `${game.playerResult || game.result || 'Completed'} · ${game.opponentName || 'Opponent'}\n\n${moves || 'No move record available.'}`,
       );
     } catch (requestError) {
-      Alert.alert('Could not load game', requestError.message || 'Game details are unavailable.');
+      showAlert('Could not load game', requestError.message || 'Game details are unavailable.');
     }
   }
 
@@ -135,7 +136,7 @@ export function UserProfileScreen() {
     try {
       await signOut();
     } catch (error) {
-      Alert.alert('Signed out on this device', error?.message || 'The server could not be notified.');
+      showAlert('Signed out on this device', error?.message || 'The server could not be notified.');
     } finally {
       requestLoginRedirect();
     }
@@ -182,7 +183,7 @@ export function SettingsScreen() {
     try {
       await signOut();
     } catch (error) {
-      Alert.alert('Signed out on this device', error?.message || 'The server could not be notified.');
+      showAlert('Signed out on this device', error?.message || 'The server could not be notified.');
     } finally {
       requestLoginRedirect();
     }

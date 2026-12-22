@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import ChessBoard from '../components/ChessBoard';
 import ChessPiece from '../components/ChessPiece';
@@ -9,6 +9,7 @@ import { useAppSettings, useSession } from '../context/AppContext';
 import useOnlineChessGame from '../hooks/useOnlineChessGame';
 import useChessGame from '../hooks/useChessGame';
 import { saveComputerResult } from '../services/historyService';
+import { shareText, showAlert, showConfirm } from '../services/platformFeedback';
 
 function firstParam(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -104,7 +105,7 @@ export default function GameScreen() {
       try {
         await onlineGame.leave();
       } catch (error) {
-        Alert.alert(
+        showAlert(
           'Room connection lost',
           error.message || 'The server will detect the disconnection and allow a short reconnect window.',
         );
@@ -115,44 +116,36 @@ export default function GameScreen() {
 
   function exitGame() {
     if (multiplayer && onlineGame.roomState === 'Playing' && !onlineGame.gameOver) {
-      Alert.alert(
-        'Leave this game?',
-        'Leaving an active online game counts as a resignation.',
-        [
-          { text: 'Stay', style: 'cancel' },
-          { text: 'Resign and leave', style: 'destructive', onPress: completeExit },
-        ],
-      );
+      showConfirm({
+        title: 'Leave this game?',
+        message: 'Leaving an active online game counts as a resignation.',
+        cancelLabel: 'Stay',
+        confirmLabel: 'Resign and leave',
+        onConfirm: completeExit,
+      });
       return;
     }
     completeExit();
   }
 
   function confirmResignation() {
-    Alert.alert(
-      'Resign this game?',
-      'Your opponent will be recorded as the winner.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Resign',
-          style: 'destructive',
-          onPress: () => onlineGame.resign().catch((error) => {
-            Alert.alert('Could not resign', error.message || 'Check your connection and try again.');
-          }),
-        },
-      ],
-    );
+    showConfirm({
+      title: 'Resign this game?',
+      message: 'Your opponent will be recorded as the winner.',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Resign',
+      onConfirm: () => onlineGame.resign().catch((error) => {
+        showAlert('Could not resign', error.message || 'Check your connection and try again.');
+      }),
+    });
   }
 
   async function shareRoom() {
     if (!roomCode) return;
     try {
-      await Share.share({
-        message: `Join my ChessMate game with room code ${roomCode}.`,
-      });
+      await shareText(`Join my ChessMate game with room code ${roomCode}.`);
     } catch (error) {
-      Alert.alert('Unable to share room', error.message || 'Please share the room code manually.');
+      showAlert('Unable to share room', error.message || 'Please share the room code manually.');
     }
   }
 

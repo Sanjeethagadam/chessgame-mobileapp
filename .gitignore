@@ -14,6 +14,9 @@ frontend/dist/
 frontend/web-build/
 frontend/android/
 frontend/ios/
+*.apk
+*.aab
+ChessMate-Complete-Project-Guide.pdf
 
 # Logs and local OS files
 *.log
